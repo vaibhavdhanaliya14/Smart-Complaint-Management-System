@@ -1,3 +1,4 @@
+using Complaint.API.Auth;
 using Complaint.API.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -40,7 +41,7 @@ public static class DbSeeder
             return;
         }
 
-        if (!IsValidMobile(options.Mobile) || options.Password.Length < 8)
+        if (!MobileNumber.IsValid(options.Mobile) || options.Password.Length < 8)
         {
             logger.LogWarning(
                 "State Admin not seeded: set Seed:StateAdmin:Mobile (10 digits, starting 6-9) and Seed:StateAdmin:Password (8+ characters) in user secrets or environment variables.");
@@ -61,8 +62,4 @@ public static class DbSeeder
         await db.SaveChangesAsync();
         logger.LogInformation("Seeded State Admin for {State}.", StateName);
     }
-
-    /// <summary>10 digits, first digit 6 to 9.</summary>
-    public static bool IsValidMobile(string? mobile) =>
-        mobile is { Length: 10 } && mobile[0] is >= '6' and <= '9' && mobile.All(char.IsAsciiDigit);
 }

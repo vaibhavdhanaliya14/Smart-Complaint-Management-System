@@ -19,7 +19,7 @@ public class JwtService : IJwtService
         _options = options.Value;
     }
 
-    public string GenerateToken(User user)
+    public JwtToken GenerateToken(User user)
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.Key));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
@@ -37,13 +37,14 @@ public class JwtService : IJwtService
             claims.Add(new Claim(UnitIdClaim, unitId.ToString()));
         }
 
+        var expiresAt = DateTime.UtcNow.AddDays(_options.ExpiryDays);
         var token = new JwtSecurityToken(
             issuer: _options.Issuer,
             audience: _options.Audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddDays(_options.ExpiryDays),
+            expires: expiresAt,
             signingCredentials: creds);
 
-        return new JwtSecurityTokenHandler().WriteToken(token);
+        return new JwtToken(new JwtSecurityTokenHandler().WriteToken(token), expiresAt);
     }
 }

@@ -2,8 +2,9 @@ using Complaint.API.Models;
 
 namespace Complaint.API.Auth;
 
+public record JwtToken(string Token, DateTime ExpiresAt);
+
 public interface IJwtService
 {
-    string GenerateToken(User user);
+    JwtToken GenerateToken(User user);
 }
-

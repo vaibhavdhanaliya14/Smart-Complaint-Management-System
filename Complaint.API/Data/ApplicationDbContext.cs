@@ -12,6 +12,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<User> Users { get; set; } = null!;
     public DbSet<ComplaintModel> Complaints { get; set; } = null!;
     public DbSet<ComplaintStatusHistory> ComplaintStatusHistory { get; set; } = null!;
+    public DbSet<OtpCode> OtpCodes { get; set; } = null!;
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -108,6 +109,14 @@ public class ApplicationDbContext : DbContext
                   .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasIndex(h => h.ComplaintId);
+        });
+
+        modelBuilder.Entity<OtpCode>(entity =>
+        {
+            entity.HasKey(o => o.Id);
+            entity.Property(o => o.Mobile).IsRequired().HasMaxLength(10);
+            entity.Property(o => o.CodeHash).IsRequired().HasMaxLength(200);
+            entity.HasIndex(o => new { o.Mobile, o.CreatedAt });
         });
     }
 }

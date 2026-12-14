@@ -22,6 +22,20 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<IComplaintRepository, ComplaintRepository>();
 builder.Services.AddScoped<IComplaintService, ComplaintService>();
 builder.Services.AddScoped<IJwtService, JwtService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.Configure<OtpOptions>(builder.Configuration.GetSection(OtpOptions.SectionName));
+
+// OTPs go to the server log in development. Elsewhere no SMS gateway is set up yet,
+// so OTP requests answer 503 until one is added.
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddSingleton<IOtpSender, ConsoleOtpSender>();
+}
+else
+{
+    builder.Services.AddSingleton<IOtpSender, UnconfiguredOtpSender>();
+}
 
 // JWT settings: the key comes from user secrets in development
 // or the Jwt__Key environment variable in production. The app refuses to start without it.

@@ -22,7 +22,7 @@ public class JwtServiceTests
     {
         var user = new User { Id = 7, Name = "Inspector", Mobile = "9876543210", Role = UserRole.UnitInCharge, AdminUnitId = 42 };
 
-        var token = Read(CreateService().GenerateToken(user));
+        var token = Read(CreateService().GenerateToken(user).Token);
 
         Assert.Equal("7", token.Claims.Single(c => c.Type == ClaimTypes.NameIdentifier).Value);
         Assert.Equal("9876543210", token.Claims.Single(c => c.Type == ClaimTypes.MobilePhone).Value);
@@ -35,7 +35,7 @@ public class JwtServiceTests
     {
         var user = new User { Id = 1, Name = "Citizen", Mobile = "9123456780", Role = UserRole.Citizen };
 
-        var token = Read(CreateService().GenerateToken(user));
+        var token = Read(CreateService().GenerateToken(user).Token);
 
         Assert.Equal("Citizen", token.Claims.Single(c => c.Type == ClaimTypes.Role).Value);
         Assert.DoesNotContain(token.Claims, c => c.Type == JwtService.UnitIdClaim);

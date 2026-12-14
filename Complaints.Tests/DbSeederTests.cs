@@ -66,17 +66,4 @@ public class DbSeederTests
         Assert.Equal(1, await db.AdminUnits.CountAsync());
         Assert.Equal(0, await db.Users.CountAsync());
     }
-
-    [Theory]
-    [InlineData("9876543210", true)]
-    [InlineData("6000000000", true)]
-    [InlineData("5876543210", false)]
-    [InlineData("987654321", false)]
-    [InlineData("98765432100", false)]
-    [InlineData("98765a3210", false)]
-    [InlineData(null, false)]
-    public void IsValidMobile(string? mobile, bool expected)
-    {
-        Assert.Equal(expected, DbSeeder.IsValidMobile(mobile));
-    }
 }
